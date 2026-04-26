@@ -21,7 +21,9 @@ SELECT DISTINCT
     DAY(pickup_datetime)                                 AS day,
     DAYOFWEEK(pickup_datetime)                           AS day_of_week,
     DAYNAME(pickup_datetime)                             AS day_name,
-    DAYOFWEEK(pickup_datetime) IN (0, 6)                 AS is_weekend
+    -- DAYNAME returns 'Sat'/'Sun' regardless of account WEEK_START setting,
+    -- whereas DAYOFWEEK numbering varies (0=Sun by default vs 7=Sun in ISO mode)
+    DAYNAME(pickup_datetime) IN ('Sat', 'Sun')           AS is_weekend
 FROM silver.trips;
 
 -- zone dim — straight from silver.zones

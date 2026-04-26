@@ -1,6 +1,8 @@
 -- daily revenue with a running total across the month
 -- and a 7-day rolling average to smooth out the weekly pattern
 
+USE DATABASE TAXI_DB;
+
 WITH daily AS (
     SELECT
         d.full_date,

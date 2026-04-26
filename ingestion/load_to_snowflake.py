@@ -36,20 +36,26 @@ def put_file(cur, local_path: str, stage: str):
     cur.execute(f"PUT 'file://{abs_path}' {stage} OVERWRITE = TRUE AUTO_COMPRESS = FALSE")
 
 
-def copy_into(cur, table: str, stage: str, file_name: str, file_format: str):
+def copy_into(cur, table: str, stage: str, file_name: str, file_format: str,
+              match_by_name: bool = False):
+    # parquet needs MATCH_BY_COLUMN_NAME so snowflake knows which parquet field
+    # goes into which table column. csv is positional — no match clause needed.
+    match_clause = "MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE" if match_by_name else ""
+
     print(f"  COPY INTO {table} from {file_name}")
     sql = f"""
         COPY INTO {table}
         FROM {stage}
         FILES = ('{file_name}')
         FILE_FORMAT = (FORMAT_NAME = {file_format})
+        {match_clause}
         ON_ERROR = 'ABORT_STATEMENT'
     """
     cur.execute(sql)
     rows = cur.fetchall()
-    # COPY result has rows_loaded in column 3 of each file row
+    # COPY result columns: file, status, rows_parsed, rows_loaded, ...
     for r in rows:
-        print(f"    {r[0]}: status={r[1]}, rows_loaded={r[2]}")
+        print(f"    {r[0]}: status={r[1]}, rows_loaded={r[3]}")
 
 
 def main():
@@ -76,6 +82,7 @@ def main():
             "@bronze.taxi_stage",
             TRIP_FILE,
             "bronze.parquet_format",
+            match_by_name=True,
         )
         print(f"  done in {time.time() - t0:.1f}s")
 

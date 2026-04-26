@@ -1,6 +1,8 @@
 -- top 10 pickup zones by revenue
 -- joins fact_trips to dim_zone to get readable names
 
+USE DATABASE TAXI_DB;
+
 SELECT
     z.zone_name,
     z.borough,

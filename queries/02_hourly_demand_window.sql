@@ -2,6 +2,8 @@
 -- uses a window function to compute each hour's share of total daily trips
 -- and rank hours from busiest to quietest
 
+USE DATABASE TAXI_DB;
+
 SELECT
     pickup_hour,
     COUNT(*)                                                                    AS trips,

@@ -2,6 +2,8 @@
 -- using a CTE to compute per-trip tip percentage first,
 -- then aggregate by payment type
 
+USE DATABASE TAXI_DB;
+
 WITH trip_tips AS (
     SELECT
         p.payment_name,
